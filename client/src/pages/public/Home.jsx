@@ -244,7 +244,7 @@ const Home = () => {
         title="Ancient Himalayan Yoga, Pranayama & Vedic Sciences"
         description="Master authentic Himalayan Yoga, Pranayama & Vedic Wellness with live interactive masterclasses and accredited digital certifications from Swamy Dwija Foundation."
         keywords="Swamy Dwija Foundation, Yoga online classes, Pranayama, Hatha Yoga, Vedic Meditation, Ayurveda course India, Hyderabad yoga academy"
-        url="https://swamydwija.org"
+        url="https://swamydwijafoundation.com"
       />
 
       {/* --- HERO SECTION --- */}

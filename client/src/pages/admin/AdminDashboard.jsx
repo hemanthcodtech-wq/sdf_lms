@@ -883,7 +883,7 @@ const AdminDashboard = () => {
                           value={policyData.contactEmail}
                           onChange={(e) => setPolicyData({ ...policyData, contactEmail: e.target.value })}
                           className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 outline-none focus:border-brand-green"
-                          placeholder="e.g. support@swamydwija.org"
+                          placeholder="e.g. support@swamydwijafoundation.com"
                         />
                         <span className="text-[11px] text-gray-400 mt-1 block">Clicking 'Email' opens email compose to this address</span>
                       </div>

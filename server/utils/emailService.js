@@ -45,7 +45,7 @@ const createTransporter = () => {
  */
 const sendCourseEnrollmentEmail = async ({ to, studentName, course, invoiceNumber, amountPaid, invoicePdfBuffer }) => {
   try {
-    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwija.org'}>`;
+    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwijafoundation.com'}>`;
     const transporter = createTransporter();
     const clientBase = getClientBaseUrl();
     const dashboardUrl = `${clientBase}/dashboard/learning`;
@@ -106,7 +106,7 @@ const sendCourseEnrollmentEmail = async ({ to, studentName, course, invoiceNumbe
 
           <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #9ca3af;">
             <p style="margin: 0;">Swamy Dwija Foundation • Hyderabad, Telangana, India</p>
-            <p style="margin: 4px 0 0 0;">Need assistance? Email us at <a href="mailto:support@swamydwija.org" style="color: #0a4f2a;">support@swamydwija.org</a></p>
+            <p style="margin: 4px 0 0 0;">Need assistance? Email us at <a href="mailto:support@swamydwijafoundation.com" style="color: #0a4f2a;">support@swamydwijafoundation.com</a></p>
           </div>
         </div>
       `,
@@ -133,7 +133,7 @@ const sendCourseEnrollmentEmail = async ({ to, studentName, course, invoiceNumbe
  */
 const sendCourseCompletionEmail = async ({ to, studentName, course, certId, certificatePdfBuffer }) => {
   try {
-    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwija.org'}>`;
+    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwijafoundation.com'}>`;
     const transporter = createTransporter();
     const clientBase = getClientBaseUrl();
     const certPortalUrl = `${clientBase}/dashboard/certificates`;
@@ -208,7 +208,7 @@ const sendCourseCompletionEmail = async ({ to, studentName, course, certId, cert
  */
 const sendForgotPasswordOtpEmail = async ({ to, name, otp, resetLink, role = 'user' }) => {
   try {
-    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwija.org'}>`;
+    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwijafoundation.com'}>`;
     const transporter = createTransporter();
     const clientBase = getClientBaseUrl();
 
@@ -294,7 +294,7 @@ const sendForgotPasswordOtpEmail = async ({ to, name, otp, resetLink, role = 'us
  */
 const sendInstructorCredentialsEmail = async ({ to, name, email, password, speciality, experience, loginUrl }) => {
   try {
-    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwija.org'}>`;
+    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwijafoundation.com'}>`;
     const transporter = createTransporter();
     const portalUrl = loginUrl || `${getClientBaseUrl()}/instructor/login`;
 
@@ -362,7 +362,7 @@ const sendInstructorCredentialsEmail = async ({ to, name, email, password, speci
 
           <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #9ca3af;">
             <p style="margin: 0;">Swamy Dwija Foundation • Hyderabad, Telangana, India</p>
-            <p style="margin: 4px 0 0 0;">Questions? Contact Admin at <a href="mailto:support@swamydwija.org" style="color: #0a4f2a;">support@swamydwija.org</a></p>
+            <p style="margin: 4px 0 0 0;">Questions? Contact Admin at <a href="mailto:support@swamydwijafoundation.com" style="color: #0a4f2a;">support@swamydwijafoundation.com</a></p>
           </div>
         </div>
       `
@@ -382,7 +382,7 @@ const sendInstructorCredentialsEmail = async ({ to, name, email, password, speci
  */
 const sendModeratorCredentialsEmail = async ({ to, name, email, password, loginUrl }) => {
   try {
-    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwija.org'}>`;
+    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwijafoundation.com'}>`;
     const transporter = createTransporter();
     const portalUrl = loginUrl || `${getClientBaseUrl()}/moderator/login`;
 
@@ -467,7 +467,7 @@ const sendModeratorCredentialsEmail = async ({ to, name, email, password, loginU
  */
 const sendRegistrationOtpEmail = async ({ to, name, otp }) => {
   try {
-    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwija.org'}>`;
+    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwijafoundation.com'}>`;
     const transporter = createTransporter();
 
     const mailOptions = {
@@ -523,11 +523,11 @@ const sendRegistrationOtpEmail = async ({ to, name, otp }) => {
  */
 const sendContactInquiryEmail = async ({ name, email, phone, queryType, message }) => {
   try {
-    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwija.org'}>`;
+    const from = `"Swamy Dwija Foundation" <${process.env.SMTP_USER || 'support@swamydwijafoundation.com'}>`;
     const transporter = createTransporter();
 
     // 1. Notification to Foundation Admin Team
-    const adminRecipients = ['support@swamydwija.org', 'ramarajukoyyalagadda@gmail.com', process.env.SMTP_USER].filter(Boolean);
+    const adminRecipients = ['support@swamydwijafoundation.com', 'ramarajukoyyalagadda@gmail.com', process.env.SMTP_USER].filter(Boolean);
     const adminMailOptions = {
       from,
       to: adminRecipients.join(', '),

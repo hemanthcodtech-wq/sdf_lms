@@ -1,7 +1,7 @@
 import { API_BASE_URL } from '../services/api';
 
 const getBackendHost = () => {
-  const host = API_BASE_URL || 'https://swamidwijafoundation.com/api';
+  const host = API_BASE_URL || 'https://swamydwijafoundation.com/api';
   return host.replace(/\/api\/?$/, '').replace(/\/+$/, '');
 };
 

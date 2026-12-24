@@ -79,7 +79,7 @@ const PublicLayout = () => {
                 </div>
                 <div className="flex items-center gap-2.5">
                   <FaEnvelope className="text-[#D4AF37] shrink-0" size={13} />
-                  <a href="mailto:support@swamydwija.org" className="hover:text-white transition-colors">support@swamydwija.org</a>
+                  <a href="mailto:support@swamydwijafoundation.com" className="hover:text-white transition-colors">support@swamydwijafoundation.com</a>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <FaPhoneAlt className="text-[#D4AF37] shrink-0" size={12} />

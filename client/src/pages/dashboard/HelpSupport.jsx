@@ -35,7 +35,7 @@ const HelpSupport = () => {
   const [loading, setLoading] = useState(false);
 
   const [faqs, setFaqs] = useState(DEFAULT_FAQS);
-  const [contactEmail, setContactEmail] = useState('support@swamydwija.org');
+  const [contactEmail, setContactEmail] = useState('support@swamydwijafoundation.com');
   const [contactPhone, setContactPhone] = useState('+91 9640275275');
 
   useEffect(() => {

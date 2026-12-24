@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 // On Android emulator: 10.0.2.2 points to host localhost
 // On iOS simulator: localhost points to host
 // On Physical device: replace with your machine's LAN IP (e.g. 192.168.1.x)
-const DEFAULT_HOST = 'https://swamidwijafoundation.com';
+const DEFAULT_HOST = 'https://swamydwijafoundation.com';
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || `${DEFAULT_HOST}/api`;
 
 const api = axios.create({

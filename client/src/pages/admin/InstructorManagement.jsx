@@ -548,7 +548,7 @@ const InstructorManagement = () => {
                       value={formData.email} 
                       onChange={e => setFormData({ ...formData, email: e.target.value })} 
                       className="w-full p-3.5 bg-white/50 backdrop-blur-md border border-white/60 rounded-xl focus:border-brand-green focus:bg-white/70 focus:ring-2 focus:ring-brand-green/20 outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] transition-all font-medium disabled:opacity-60" 
-                      placeholder="instructor@swamydwija.org" 
+                      placeholder="instructor@swamydwijafoundation.com" 
                     />
                   </div>
 

@@ -73,7 +73,7 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "apiUrl": "https://swamidwijafoundation.com/api",
+      "apiUrl": "https://swamydwijafoundation.com/api",
       "eas": {
         "projectId": "7f564fa7-ee35-4bd8-976b-ff4778606bf5"
       }

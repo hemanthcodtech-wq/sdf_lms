@@ -110,8 +110,8 @@ const Contact = () => {
                   </div>
                   <div>
                     <p className="text-xs font-bold text-green-200 uppercase tracking-wider">{t('contact_email_us')}</p>
-                    <a href="mailto:support@swamydwija.org" className="font-bold text-sm sm:text-base text-white hover:text-[#D4AF37] transition-colors block mt-0.5">
-                      support@swamydwija.org
+                    <a href="mailto:support@swamydwijafoundation.com" className="font-bold text-sm sm:text-base text-white hover:text-[#D4AF37] transition-colors block mt-0.5">
+                      support@swamydwijafoundation.com
                     </a>
                     <span className="text-[11px] text-green-200/80 block mt-0.5">24/7 Electronic Helpdesk Support</span>
                   </div>

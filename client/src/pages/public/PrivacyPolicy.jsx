@@ -142,7 +142,7 @@ const PrivacyPolicy = () => {
               </h3>
               <ul className="space-y-2 text-xs text-gray-600 list-disc pl-5">
                 <li>
-                  <strong className="text-gray-800">Email Request (Recommended):</strong> Send an email from your registered email address to <a href="mailto:swamidwijafoundation@gmail.com" className="text-brand-green font-semibold underline">swamidwijafoundation@gmail.com</a> (or <a href="mailto:support@swamydwija.org" className="text-brand-green font-semibold underline">support@swamydwija.org</a>) with the subject line <em>"Data Deletion Request"</em>. Please mention your full name, registered mobile number, and account email.
+                  <strong className="text-gray-800">Email Request (Recommended):</strong> Send an email from your registered email address to <a href="mailto:swamidwijafoundation@gmail.com" className="text-brand-green font-semibold underline">swamidwijafoundation@gmail.com</a> (or <a href="mailto:support@swamydwijafoundation.com" className="text-brand-green font-semibold underline">support@swamydwijafoundation.com</a>) with the subject line <em>"Data Deletion Request"</em>. Please mention your full name, registered mobile number, and account email.
                 </li>
                 <li>
                   <strong className="text-gray-800">In-App / Dashboard Request:</strong> Navigate to your <strong>Profile / Settings &rarr; Help & Support</strong> in the web dashboard or mobile app, and submit a ticket requesting account and data deletion.
@@ -199,7 +199,7 @@ const PrivacyPolicy = () => {
             <div>
               <h4 className="font-extrabold text-gray-900 text-sm">Privacy & Data Protection Grievance Officer</h4>
               <p className="text-xs text-gray-500 mt-0.5">Swamy Dwija Foundation, Telangana, India</p>
-              <p className="text-xs text-brand-green font-bold mt-1">swamidwijafoundation@gmail.com / support@swamydwija.org</p>
+              <p className="text-xs text-brand-green font-bold mt-1">swamidwijafoundation@gmail.com / support@swamydwijafoundation.com</p>
               <p className="text-xs text-gray-500">Phone: +91 9989551305</p>
             </div>
             <a 

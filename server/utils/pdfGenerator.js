@@ -70,7 +70,7 @@ const generateInvoicePDF = (data) => {
          .text('Academy of Yoga, Pranayama & Vedic Wellness Sciences', headerTextX, 70)
          .text('Registered Public Educational & Charitable Trust', headerTextX, 81)
          .text('Hitec City, Hyderabad, Telangana - 500081, India', headerTextX, 92)
-         .text('Email: support@swamydwija.org • Web: swamydwija.org', headerTextX, 103);
+         .text('Email: support@swamydwijafoundation.com • Web: swamydwijafoundation.com', headerTextX, 103);
 
       // 3. Invoice Badge & Meta Box (Right)
       const rightColX = 370;
@@ -289,7 +289,7 @@ const generateInvoicePDF = (data) => {
          .fontSize(7)
          .font('Helvetica')
          .text('This is an authentic, system-generated computer Tax Invoice issued by Swamy Dwija Foundation. No physical signature is required.', 40, 770, { width: 515, align: 'center' })
-         .text('support@swamydwija.org • swamydwija.org • All Rights Reserved © 2026', 40, 780, { width: 515, align: 'center' });
+         .text('support@swamydwijafoundation.com • swamydwijafoundation.com • All Rights Reserved © 2026', 40, 780, { width: 515, align: 'center' });
 
       doc.end();
     } catch (err) {

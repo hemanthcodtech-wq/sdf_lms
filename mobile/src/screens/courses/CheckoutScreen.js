@@ -355,7 +355,7 @@ export const CheckoutScreen = ({ route, navigation }) => {
                   currency: "${order.currency || 'INR'}",
                   name: "Swamy Dwija Foundation",
                   description: "${courseTitle}",
-                  image: "https://swamidwijafoundation.com/logo.png",
+                  image: "https://swamydwijafoundation.com/logo.png",
                   order_id: "${order.id}",
                   prefill: {
                     name: "${studentName}",
@@ -638,7 +638,7 @@ export const CheckoutScreen = ({ route, navigation }) => {
               <WebView
                 source={{
                   html: generateRazorpayHtml(nativePaymentData),
-                  baseUrl: 'https://swamidwijafoundation.com',
+                  baseUrl: 'https://swamydwijafoundation.com',
                 }}
                 onMessage={handleWebViewMessage}
                 javaScriptEnabled={true}

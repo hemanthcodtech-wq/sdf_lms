@@ -8,7 +8,7 @@ const SEO = ({
   title,
   description,
   keywords,
-  image = 'https://swamydwija.org/logo.png',
+  image = 'https://swamydwijafoundation.com/logo.png',
   url = window.location.href,
   type = 'website'
 }) => {

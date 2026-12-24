@@ -269,7 +269,7 @@ const ModeratorLogin = () => {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    placeholder="moderator@swamydwija.org"
+                    placeholder="moderator@swamydwijafoundation.com"
                     className="w-full pl-11 pr-4 py-3.5 bg-gray-50/80 border border-gray-200 rounded-2xl text-sm font-medium text-gray-900 placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green outline-none transition-all"
                   />
                 </div>
@@ -444,7 +444,7 @@ const ModeratorLogin = () => {
                         required
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        placeholder="moderator@swamydwija.org"
+                        placeholder="moderator@swamydwijafoundation.com"
                         className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-brand-green/20 focus:border-brand-green outline-none"
                       />
                     </div>

@@ -162,7 +162,7 @@ const CourseList = () => {
         title="Live Yoga & Holistic Wellness Courses Catalog"
         description="Explore our accredited curriculum in Hatha Yoga, Ashtanga Vinyasa, Pranayama Breathwork, Vedic Meditation, and Ayurvedic Health."
         keywords="Yoga classes online, Hatha Yoga, Pranayama course, Meditation certification, Ayurveda training India"
-        url="https://swamydwija.org/courses"
+        url="https://swamydwijafoundation.com/courses"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6 md:py-12">
         {/* Sticky Search & Category Filter on Mobile */}

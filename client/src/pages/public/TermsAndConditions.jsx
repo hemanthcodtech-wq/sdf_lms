@@ -49,7 +49,7 @@ const TermsAndConditions = () => {
               Acceptance of Terms
             </h2>
             <p className="text-sm">
-              Welcome to <strong>Swamy Dwija Foundation ("SDF", "we", "us", or "our")</strong>. By accessing our website (<a href="https://swamydwija.org" className="text-brand-green font-semibold underline">swamydwija.org</a>), registering an account, or enrolling in any live yoga program, meditation course, or digital workshop, you acknowledge that you have read, understood, and agree to be bound by these Terms & Conditions.
+              Welcome to <strong>Swamy Dwija Foundation ("SDF", "we", "us", or "our")</strong>. By accessing our website (<a href="https://swamydwijafoundation.com" className="text-brand-green font-semibold underline">swamydwijafoundation.com</a>), registering an account, or enrolling in any live yoga program, meditation course, or digital workshop, you acknowledge that you have read, understood, and agree to be bound by these Terms & Conditions.
             </p>
           </section>
 
@@ -145,7 +145,7 @@ const TermsAndConditions = () => {
               <p className="text-xs text-gray-500 mt-0.5">Reach out to our legal and support compliance team.</p>
             </div>
             <a 
-              href="mailto:support@swamydwija.org"
+              href="mailto:support@swamydwijafoundation.com"
               className="px-5 py-2.5 bg-brand-green text-white text-xs font-bold rounded-xl hover:bg-brand-green-dark transition-all shadow-xs shrink-0"
             >
               Contact Support

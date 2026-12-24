@@ -152,10 +152,10 @@ const RefundPolicy = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <a 
-                href="mailto:support@swamydwija.org?subject=Refund%20or%20Cancellation%20Request"
+                href="mailto:support@swamydwijafoundation.com?subject=Refund%20or%20Cancellation%20Request"
                 className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand-green text-white text-xs font-bold hover:bg-brand-green-dark transition-all shadow-xs"
               >
-                <FaEnvelope /> Email Support (support@swamydwija.org)
+                <FaEnvelope /> Email Support (support@swamydwijafoundation.com)
               </a>
               <Link 
                 to="/dashboard/support"

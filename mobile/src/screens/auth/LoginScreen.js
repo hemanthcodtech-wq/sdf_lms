@@ -193,7 +193,7 @@ export const LoginScreen = ({ navigation }) => {
         tokenClient.requestAccessToken({ prompt: 'select_account' });
       } else {
         // Native Android APK & iOS: Open System Chrome / Browser OAuth Session (shows all logged in Google accounts)
-        const redirectUri = 'https://swamidwijafoundation.com';
+        const redirectUri = 'https://swamydwijafoundation.com';
         const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}&scope=openid%20email%20profile&prompt=select_account`;
 
         const authResult = await WebBrowser.openAuthSessionAsync(authUrl, 'sdflms://oauth');
