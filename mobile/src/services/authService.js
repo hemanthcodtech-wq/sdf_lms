@@ -12,6 +12,16 @@ export const authService = {
     return response.data;
   },
 
+  sendRegisterOtp: async (payload) => {
+    const response = await api.post('/auth/register-send-otp', payload);
+    return response.data;
+  },
+
+  verifyRegisterOtp: async (payload) => {
+    const response = await api.post('/auth/register-verify-otp', payload);
+    return response.data;
+  },
+
   googleLogin: async (data) => {
     const payload = typeof data === 'string' ? { credential: data } : data;
     const response = await api.post('/auth/google', payload);

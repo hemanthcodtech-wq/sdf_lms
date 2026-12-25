@@ -23,7 +23,7 @@ const otpVerificationSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
+    default: '',
   },
   createdAt: {
     type: Date,

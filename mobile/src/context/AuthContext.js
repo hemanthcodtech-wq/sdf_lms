@@ -157,6 +157,27 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const verifyRegisterOtp = async (payload) => {
+    const data = await authService.verifyRegisterOtp(payload);
+    if (data && data.token) {
+      const formattedUser = {
+        _id: data._id || data.user?._id,
+        name: data.name || payload.name,
+        email: data.email || payload.email,
+        phone: data.phone || payload.phone,
+        emailOrPhone: data.emailOrPhone || payload.email,
+        role: data.role || 'student',
+        createdAt: data.createdAt || new Date().toISOString(),
+      };
+      await AsyncStorage.setItem('token', data.token);
+      await AsyncStorage.setItem('user', JSON.stringify(formattedUser));
+      setToken(data.token);
+      setUser(formattedUser);
+      return data;
+    }
+    return data;
+  };
+
   const logout = useCallback(async () => {
     try {
       await AsyncStorage.multiRemove(['token', 'user']);
@@ -203,6 +224,7 @@ export const AuthProvider = ({ children }) => {
         login,
         loginWithGoogle,
         register,
+        verifyRegisterOtp,
         logout,
         updateUserProfile,
         wishlist,

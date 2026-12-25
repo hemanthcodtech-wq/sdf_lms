@@ -17,8 +17,8 @@ exports.sendRegisterOtp = async (req, res, next) => {
   try {
     const { name, email, phone, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Email and Password are required' });
+    if (!email || !email.trim()) {
+      return res.status(400).json({ success: false, message: 'Email is required to send verification code' });
     }
 
     const emailClean = email.trim().toLowerCase();
@@ -51,7 +51,7 @@ exports.sendRegisterOtp = async (req, res, next) => {
       otp,
       name: (name || '').trim(),
       phone: phoneClean,
-      password,
+      password: password || '',
     });
 
     // Send verification email
@@ -74,7 +74,7 @@ exports.sendRegisterOtp = async (req, res, next) => {
 // 2. Verify OTP & Finalize Registration
 exports.verifyRegisterOtp = async (req, res, next) => {
   try {
-    const { email, otp } = req.body;
+    const { email, otp, name, phone, password } = req.body;
 
     if (!email || !otp) {
       return res.status(400).json({ success: false, message: 'Email and verification code are required' });
@@ -85,6 +85,11 @@ exports.verifyRegisterOtp = async (req, res, next) => {
 
     if (!record) {
       return res.status(400).json({ success: false, message: 'Invalid or expired verification code. Please request a new code.' });
+    }
+
+    const finalPassword = password || record.password;
+    if (!finalPassword) {
+      return res.status(400).json({ success: false, message: 'Password is required to complete registration.' });
     }
 
     // Double check user doesn't already exist with this email
@@ -101,11 +106,11 @@ exports.verifyRegisterOtp = async (req, res, next) => {
     }
 
     user = await User.create({
-      name: record.name,
+      name: (name || record.name || '').trim(),
       email: emailClean,
-      phone: record.phone,
+      phone: (phone || record.phone || '').trim(),
       emailOrPhone: emailClean,
-      password: record.password,
+      password: finalPassword,
       role: 'student',
       isEmailVerified: true
     });

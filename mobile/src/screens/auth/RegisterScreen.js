@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,10 +18,11 @@ import { CustomButton } from '../../components/CustomButton';
 import { TermsModal } from '../../components/TermsModal';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { authService } from '../../services/authService';
 
 export const RegisterScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
-  const { register } = useAuth();
+  const { verifyRegisterOtp } = useAuth();
   const { t } = useLanguage();
 
   const prefillEmail = route?.params?.prefillEmail || '';
@@ -34,6 +36,13 @@ export const RegisterScreen = ({ navigation, route }) => {
     password: '',
     confirmPassword: '',
   });
+  const [otp, setOtp] = useState('');
+  const [confirmOtp, setConfirmOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpMessage, setOtpMessage] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
   const [agreed, setAgreed] = useState(false);
   const [termsModalVisible, setTermsModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -43,9 +52,50 @@ export const RegisterScreen = ({ navigation, route }) => {
       : ''
   );
 
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
   const handleChange = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
+    if (key === 'email' && otpSent) {
+      setOtpSent(false);
+      setOtp('');
+      setConfirmOtp('');
+      setOtpMessage('');
+    }
     setError('');
+  };
+
+  const handleSendOtp = async () => {
+    const cleanEmail = formData.email.trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address first.');
+      return;
+    }
+
+    try {
+      setOtpLoading(true);
+      setError('');
+      setOtpMessage('');
+      const res = await authService.sendRegisterOtp({
+        email: cleanEmail,
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        password: formData.password,
+      });
+      setOtpSent(true);
+      setOtp('');
+      setConfirmOtp('');
+      setResendCooldown(60);
+      setOtpMessage(res?.message || `6-digit OTP sent to ${cleanEmail}.`);
+    } catch (err) {
+      setError(err?.response?.data?.message || err.message || 'Failed to send OTP. Please try again.');
+    } finally {
+      setOtpLoading(false);
+    }
   };
 
   const handleRegister = async () => {
@@ -61,6 +111,21 @@ export const RegisterScreen = ({ navigation, route }) => {
 
     if (!formData.email.trim()) {
       setError('Please enter your email address.');
+      return;
+    }
+
+    if (!otpSent) {
+      setError('Please tap "Send OTP" next to your email and verify your email first.');
+      return;
+    }
+
+    if (otp.trim().length !== 6) {
+      setError('Please enter the 6-digit OTP sent to your email.');
+      return;
+    }
+
+    if (confirmOtp.trim() !== otp.trim()) {
+      setError('OTP and Confirm OTP do not match.');
       return;
     }
 
@@ -87,12 +152,12 @@ export const RegisterScreen = ({ navigation, route }) => {
     try {
       setLoading(true);
       setError('');
-      await register({
+      await verifyRegisterOtp({
         name: formData.name.trim(),
-        email: formData.email.trim(),
-        emailOrPhone: formData.email.trim(),
+        email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
         password: formData.password,
+        otp: otp.trim(),
       });
       navigation.reset({
         index: 0,
@@ -158,15 +223,81 @@ export const RegisterScreen = ({ navigation, route }) => {
             leftIcon={<Ionicons name="person-outline" size={20} color={colors.primary} />}
           />
 
-          <CustomInput
-            label="Email Address *"
-            placeholder="name@example.com"
-            value={formData.email}
-            onChangeText={(text) => handleChange('email', text)}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            leftIcon={<Ionicons name="mail-outline" size={20} color={colors.primary} />}
-          />
+          <View style={styles.emailSection}>
+            <Text style={styles.inputLabel}>Email Address *</Text>
+            <View style={styles.emailRow}>
+              <View style={styles.emailInputWrap}>
+                <Ionicons name="mail-outline" size={19} color={colors.primary} style={{ marginRight: 8 }} />
+                <TextInput
+                  style={styles.emailInput}
+                  placeholder="name@example.com"
+                  placeholderTextColor={colors.textMuted}
+                  value={formData.email}
+                  onChangeText={(text) => handleChange('email', text)}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
+              <TouchableOpacity
+                style={[
+                  styles.sendOtpBtn,
+                  (otpLoading || resendCooldown > 0) && styles.sendOtpBtnDisabled,
+                ]}
+                onPress={handleSendOtp}
+                disabled={otpLoading || resendCooldown > 0}
+                activeOpacity={0.8}
+              >
+                {otpLoading ? (
+                  <ActivityIndicator size="small" color="#ffffff" />
+                ) : (
+                  <Text style={styles.sendOtpBtnText} numberOfLines={1}>
+                    {resendCooldown > 0
+                      ? `${resendCooldown}s`
+                      : otpSent
+                      ? 'Resend'
+                      : 'Send OTP'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+            {otpMessage ? (
+              <View style={styles.otpSuccessBanner}>
+                <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                <Text style={styles.otpSuccessText}>{otpMessage}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          {otpSent ? (
+            <CustomInput
+              label="Enter OTP *"
+              placeholder="Enter 6-digit OTP"
+              value={otp}
+              onChangeText={(text) => {
+                setOtp(text.replace(/[^0-9]/g, ''));
+                setError('');
+              }}
+              keyboardType="number-pad"
+              maxLength={6}
+              leftIcon={<Ionicons name="key-outline" size={20} color={colors.primary} />}
+            />
+          ) : null}
+
+          {otpSent && otp.trim().length > 0 ? (
+            <CustomInput
+              label="Confirm OTP *"
+              placeholder="Re-enter 6-digit OTP"
+              value={confirmOtp}
+              onChangeText={(text) => {
+                setConfirmOtp(text.replace(/[^0-9]/g, ''));
+                setError('');
+              }}
+              keyboardType="number-pad"
+              maxLength={6}
+              leftIcon={<Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />}
+            />
+          ) : null}
 
           <CustomInput
             label="Phone / WhatsApp Number *"
@@ -394,5 +525,71 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '700',
     textDecorationLine: 'underline',
+  },
+  emailSection: {
+    marginBottom: 14,
+  },
+  inputLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: 6,
+  },
+  emailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  emailInputWrap: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: 12,
+    height: 48,
+    paddingHorizontal: 12,
+  },
+  emailInput: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 14,
+    color: colors.textPrimary,
+    paddingVertical: 0,
+  },
+  sendOtpBtn: {
+    flexShrink: 0,
+    height: 48,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendOtpBtnDisabled: {
+    opacity: 0.65,
+  },
+  sendOtpBtnText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  otpSuccessBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ecfdf5',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginTop: 8,
+    gap: 6,
+  },
+  otpSuccessText: {
+    flex: 1,
+    fontSize: 12,
+    color: colors.primaryDark,
+    fontWeight: '600',
   },
 });
