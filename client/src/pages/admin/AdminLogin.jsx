@@ -40,12 +40,14 @@ const AdminLogin = () => {
     try {
       const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/login`, {
         emailOrPhone: formData.email.trim(),
-        password: formData.password
+        password: formData.password,
+        portal: 'admin'
       });
 
       if (response.data.success) {
-        if (response.data.role !== 'admin') {
-          setError('Access Denied: Administrative privileges required.');
+        const loggedEmail = (response.data.email || response.data.emailOrPhone || '').trim().toLowerCase();
+        if (response.data.role !== 'admin' || loggedEmail !== 'swamydwijafoundation@gmail.com') {
+          setError('Not an admin. Access Denied.');
           setIsLoading(false);
           return;
         }

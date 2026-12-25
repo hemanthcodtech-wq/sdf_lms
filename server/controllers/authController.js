@@ -22,6 +22,13 @@ exports.sendRegisterOtp = async (req, res, next) => {
     }
 
     const emailClean = email.trim().toLowerCase();
+    const SUPERADMIN_EMAIL = (process.env.SUPERADMIN_EMAIL || 'swamydwijafoundation@gmail.com').trim().toLowerCase();
+    if (emailClean === SUPERADMIN_EMAIL) {
+      return res.status(403).json({
+        success: false,
+        message: 'This email is reserved for Admin login only. Please use the Admin Portal.',
+      });
+    }
     const phoneClean = (phone || '').trim();
 
     // Check if user already exists with this email address (do not block on phone collisions)
@@ -80,6 +87,13 @@ exports.checkRegisterOtp = async (req, res, next) => {
     }
 
     const emailClean = email.trim().toLowerCase();
+    const SUPERADMIN_EMAIL = (process.env.SUPERADMIN_EMAIL || 'swamydwijafoundation@gmail.com').trim().toLowerCase();
+    if (emailClean === SUPERADMIN_EMAIL) {
+      return res.status(403).json({
+        success: false,
+        message: 'This email is reserved for Admin login only. Please use the Admin Portal.',
+      });
+    }
     const record = await OtpVerification.findOne({ email: emailClean, otp: otp.trim() });
 
     if (!record) {
@@ -110,6 +124,13 @@ exports.verifyRegisterOtp = async (req, res, next) => {
     }
 
     const emailClean = email.trim().toLowerCase();
+    const SUPERADMIN_EMAIL = (process.env.SUPERADMIN_EMAIL || 'swamydwijafoundation@gmail.com').trim().toLowerCase();
+    if (emailClean === SUPERADMIN_EMAIL) {
+      return res.status(403).json({
+        success: false,
+        message: 'This email is reserved for Admin login only. Please use the Admin Portal.',
+      });
+    }
     const record = await OtpVerification.findOne({ email: emailClean, otp: otp.trim() });
 
     if (!record) {
@@ -214,13 +235,21 @@ exports.registerUser = async (req, res, next) => {
 // 4. Enhanced Login supporting either Phone or Email + Password
 exports.loginUser = async (req, res, next) => {
   try {
-    const { emailOrPhone, password } = req.body;
+    const { emailOrPhone, password, portal } = req.body;
+    const SUPERADMIN_EMAIL = (process.env.SUPERADMIN_EMAIL || 'swamydwijafoundation@gmail.com').trim().toLowerCase();
 
     if (!emailOrPhone || !password) {
       return res.status(400).json({ success: false, message: 'Email/Phone and Password are required' });
     }
 
     const identifier = emailOrPhone.trim();
+
+    if (portal === 'admin' && identifier.toLowerCase() !== SUPERADMIN_EMAIL) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not an admin. Access Denied.',
+      });
+    }
 
     const user = await User.findOne({
       $or: [
@@ -244,6 +273,21 @@ exports.loginUser = async (req, res, next) => {
         return res.status(403).json({ 
           success: false, 
           message: 'Account is currently inactive. Please contact the administrator.' 
+        });
+      }
+
+      const userEmail = (user.email || user.emailOrPhone || '').trim().toLowerCase();
+      if (portal === 'admin') {
+        if (user.role !== 'admin' || userEmail !== SUPERADMIN_EMAIL) {
+          return res.status(403).json({
+            success: false,
+            message: 'Not an admin. Access Denied.',
+          });
+        }
+      } else if (user.role === 'admin' || userEmail === SUPERADMIN_EMAIL) {
+        return res.status(403).json({
+          success: false,
+          message: 'This email is reserved for Admin login only. Please use the Admin Portal.',
         });
       }
 
@@ -533,6 +577,13 @@ exports.googleLogin = async (req, res, next) => {
     }
 
     const emailClean = email.trim().toLowerCase();
+    const SUPERADMIN_EMAIL = (process.env.SUPERADMIN_EMAIL || 'swamydwijafoundation@gmail.com').trim().toLowerCase();
+    if (emailClean === SUPERADMIN_EMAIL) {
+      return res.status(403).json({
+        success: false,
+        message: 'This email is reserved for Admin login only. Please use the Admin Portal.',
+      });
+    }
     const emailEscaped = emailClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const emailRegex = new RegExp(`^${emailEscaped}$`, 'i');
 
