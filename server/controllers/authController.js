@@ -71,6 +71,35 @@ exports.sendRegisterOtp = async (req, res, next) => {
   }
 };
 
+// 1b. Verify Email OTP without creating user yet (for mobile step-by-step verify)
+exports.checkRegisterOtp = async (req, res, next) => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) {
+      return res.status(400).json({ success: false, message: 'Email and OTP are required' });
+    }
+
+    const emailClean = email.trim().toLowerCase();
+    const record = await OtpVerification.findOne({ email: emailClean, otp: otp.trim() });
+
+    if (!record) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired OTP. Please check and try again.' });
+    }
+
+    record.verified = true;
+    await record.save();
+
+    res.json({
+      success: true,
+      verified: true,
+      message: 'Email verified successfully!',
+    });
+  } catch (error) {
+    console.error('Error checking registration OTP:', error);
+    res.status(500).json({ success: false, message: 'OTP verification failed. Please try again.' });
+  }
+};
+
 // 2. Verify OTP & Finalize Registration
 exports.verifyRegisterOtp = async (req, res, next) => {
   try {

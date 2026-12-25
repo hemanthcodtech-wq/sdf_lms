@@ -37,9 +37,10 @@ export const RegisterScreen = ({ navigation, route }) => {
     confirmPassword: '',
   });
   const [otp, setOtp] = useState('');
-  const [confirmOtp, setConfirmOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
+  const [verifyLoading, setVerifyLoading] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
   const [otpMessage, setOtpMessage] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
 
@@ -60,10 +61,10 @@ export const RegisterScreen = ({ navigation, route }) => {
 
   const handleChange = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
-    if (key === 'email' && otpSent) {
+    if (key === 'email' && (otpSent || emailVerified)) {
       setOtpSent(false);
+      setEmailVerified(false);
       setOtp('');
-      setConfirmOtp('');
       setOtpMessage('');
     }
     setError('');
@@ -80,6 +81,7 @@ export const RegisterScreen = ({ navigation, route }) => {
       setOtpLoading(true);
       setError('');
       setOtpMessage('');
+      setEmailVerified(false);
       const res = await authService.sendRegisterOtp({
         email: cleanEmail,
         name: formData.name.trim(),
@@ -88,13 +90,35 @@ export const RegisterScreen = ({ navigation, route }) => {
       });
       setOtpSent(true);
       setOtp('');
-      setConfirmOtp('');
       setResendCooldown(60);
       setOtpMessage(res?.message || `6-digit OTP sent to ${cleanEmail}.`);
     } catch (err) {
       setError(err?.response?.data?.message || err.message || 'Failed to send OTP. Please try again.');
     } finally {
       setOtpLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    const cleanEmail = formData.email.trim().toLowerCase();
+    if (otp.trim().length !== 6) {
+      setError('Please enter the 6-digit OTP sent to your email.');
+      return;
+    }
+
+    try {
+      setVerifyLoading(true);
+      setError('');
+      await authService.checkRegisterOtp({
+        email: cleanEmail,
+        otp: otp.trim(),
+      });
+      setEmailVerified(true);
+      setOtpMessage('Email verified successfully!');
+    } catch (err) {
+      setError(err?.response?.data?.message || err.message || 'Invalid or expired OTP.');
+    } finally {
+      setVerifyLoading(false);
     }
   };
 
@@ -114,18 +138,8 @@ export const RegisterScreen = ({ navigation, route }) => {
       return;
     }
 
-    if (!otpSent) {
-      setError('Please tap "Send OTP" next to your email and verify your email first.');
-      return;
-    }
-
-    if (otp.trim().length !== 6) {
-      setError('Please enter the 6-digit OTP sent to your email.');
-      return;
-    }
-
-    if (confirmOtp.trim() !== otp.trim()) {
-      setError('OTP and Confirm OTP do not match.');
+    if (!emailVerified) {
+      setError('Please verify your email with OTP before signing up.');
       return;
     }
 
@@ -242,17 +256,20 @@ export const RegisterScreen = ({ navigation, route }) => {
               <TouchableOpacity
                 style={[
                   styles.sendOtpBtn,
-                  (otpLoading || resendCooldown > 0) && styles.sendOtpBtnDisabled,
+                  emailVerified && styles.verifiedBtn,
+                  (otpLoading || resendCooldown > 0 || emailVerified) && styles.sendOtpBtnDisabled,
                 ]}
                 onPress={handleSendOtp}
-                disabled={otpLoading || resendCooldown > 0}
+                disabled={otpLoading || resendCooldown > 0 || emailVerified}
                 activeOpacity={0.8}
               >
                 {otpLoading ? (
                   <ActivityIndicator size="small" color="#ffffff" />
                 ) : (
                   <Text style={styles.sendOtpBtnText} numberOfLines={1}>
-                    {resendCooldown > 0
+                    {emailVerified
+                      ? 'Verified ✓'
+                      : resendCooldown > 0
                       ? `${resendCooldown}s`
                       : otpSent
                       ? 'Resend'
@@ -269,34 +286,44 @@ export const RegisterScreen = ({ navigation, route }) => {
             ) : null}
           </View>
 
-          {otpSent ? (
-            <CustomInput
-              label="Enter OTP *"
-              placeholder="Enter 6-digit OTP"
-              value={otp}
-              onChangeText={(text) => {
-                setOtp(text.replace(/[^0-9]/g, ''));
-                setError('');
-              }}
-              keyboardType="number-pad"
-              maxLength={6}
-              leftIcon={<Ionicons name="key-outline" size={20} color={colors.primary} />}
-            />
-          ) : null}
-
-          {otpSent && otp.trim().length > 0 ? (
-            <CustomInput
-              label="Confirm OTP *"
-              placeholder="Re-enter 6-digit OTP"
-              value={confirmOtp}
-              onChangeText={(text) => {
-                setConfirmOtp(text.replace(/[^0-9]/g, ''));
-                setError('');
-              }}
-              keyboardType="number-pad"
-              maxLength={6}
-              leftIcon={<Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />}
-            />
+          {otpSent && !emailVerified ? (
+            <View style={styles.emailSection}>
+              <Text style={styles.inputLabel}>Enter OTP *</Text>
+              <View style={styles.emailRow}>
+                <View style={styles.emailInputWrap}>
+                  <Ionicons name="key-outline" size={19} color={colors.primary} style={{ marginRight: 8 }} />
+                  <TextInput
+                    style={styles.emailInput}
+                    placeholder="Enter 6-digit OTP"
+                    placeholderTextColor={colors.textMuted}
+                    value={otp}
+                    onChangeText={(text) => {
+                      setOtp(text.replace(/[^0-9]/g, ''));
+                      setError('');
+                    }}
+                    keyboardType="number-pad"
+                    maxLength={6}
+                  />
+                </View>
+                <TouchableOpacity
+                  style={[
+                    styles.verifyOtpBtn,
+                    verifyLoading && styles.sendOtpBtnDisabled,
+                  ]}
+                  onPress={handleVerifyOtp}
+                  disabled={verifyLoading}
+                  activeOpacity={0.8}
+                >
+                  {verifyLoading ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : (
+                    <Text style={styles.sendOtpBtnText} numberOfLines={1}>
+                      Verify
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
           ) : null}
 
           <CustomInput
@@ -567,6 +594,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  verifyOtpBtn: {
+    flexShrink: 0,
+    height: 48,
+    paddingHorizontal: 18,
+    borderRadius: 12,
+    backgroundColor: '#059669',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  verifiedBtn: {
+    backgroundColor: '#059669',
+    opacity: 1,
   },
   sendOtpBtnDisabled: {
     opacity: 0.65,

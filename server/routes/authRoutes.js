@@ -2,6 +2,7 @@ const express = require('express');
 const { 
   registerUser, 
   sendRegisterOtp,
+  checkRegisterOtp,
   verifyRegisterOtp,
   loginUser, 
   getUserProfile, 
@@ -21,6 +22,7 @@ const router = express.Router();
 
 router.post('/register', registerUser);
 router.post('/register-send-otp', sendRegisterOtp);
+router.post('/register-check-otp', checkRegisterOtp);
 router.post('/register-verify-otp', verifyRegisterOtp);
 router.post('/login', loginUser);
 router.post('/google', googleLogin);

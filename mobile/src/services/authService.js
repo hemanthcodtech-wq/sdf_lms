@@ -17,6 +17,11 @@ export const authService = {
     return response.data;
   },
 
+  checkRegisterOtp: async (payload) => {
+    const response = await api.post('/auth/register-check-otp', payload);
+    return response.data;
+  },
+
   verifyRegisterOtp: async (payload) => {
     const response = await api.post('/auth/register-verify-otp', payload);
     return response.data;
