@@ -5,9 +5,9 @@ const AdminProtectedRoute = () => {
   const adminToken = localStorage.getItem('adminToken');
   const location = useLocation();
 
-  // If there's no admin token, redirect to admin login
+  // If there's no admin token, redirect cleanly to admin login without query params
   if (!adminToken) {
-    return <Navigate to={`/admin/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+    return <Navigate to="/admin/login" state={{ from: location }} replace />;
   }
 
   // If authenticated as admin, render the child routes

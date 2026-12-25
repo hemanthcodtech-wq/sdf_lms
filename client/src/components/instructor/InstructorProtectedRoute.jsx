@@ -6,7 +6,7 @@ const InstructorProtectedRoute = () => {
   const location = useLocation();
 
   if (!instructorToken) {
-    return <Navigate to={`/instructor/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+    return <Navigate to="/instructor/login" state={{ from: location }} replace />;
   }
 
   return <Outlet />;

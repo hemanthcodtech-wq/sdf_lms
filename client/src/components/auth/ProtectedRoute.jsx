@@ -5,9 +5,9 @@ const ProtectedRoute = () => {
   const token = localStorage.getItem('token');
   const location = useLocation();
 
-  // If there's no token, redirect to login
+  // If there's no token, redirect cleanly to login without query params
   if (!token) {
-    return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   // If authenticated, render the child routes
