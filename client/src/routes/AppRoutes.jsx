@@ -92,6 +92,7 @@ const AppRoutes = () => {
         {/* Protected Admin Routes */}
         <Route element={<AdminProtectedRoute />}>
           <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="courses" element={<CourseManagement />} />
             <Route path="instructors" element={<InstructorManagement />} />
