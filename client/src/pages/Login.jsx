@@ -78,6 +78,10 @@ const Login = () => {
         redirectAfterLogin(res.data);
       }
     } catch (err) {
+      if (err.response?.data?.notRegistered || err.response?.status === 404) {
+        navigate('/register');
+        return;
+      }
       setError(err.response?.data?.message || 'Google login failed. Please try again.');
     } finally {
       setIsGoogleLoading(false);
@@ -161,6 +165,11 @@ const Login = () => {
                 }
               } catch (bErr) {
                 console.error('Backend Google Auth error:', bErr);
+                if (bErr.response?.data?.notRegistered || bErr.response?.status === 404) {
+                  setIsGoogleLoading(false);
+                  navigate('/register');
+                  return;
+                }
                 setError(bErr.response?.data?.message || bErr.message || 'Failed to authenticate with server');
               } finally {
                 setIsGoogleLoading(false);

@@ -155,7 +155,11 @@ export const InstructorLoginScreen = ({ navigation }) => {
       }
     } catch (err) {
       console.error('Instructor Google Login Error:', err);
-      setError(err?.response?.data?.message || err?.message || 'Google Sign-In failed. Please try again or use password.');
+      if (err?.response?.status === 404 || err?.response?.data?.notRegistered) {
+        setError('Access Denied: No Instructor account found for this email. Please contact Admin to register your credentials.');
+      } else {
+        setError(err?.response?.data?.message || err?.message || 'Google Sign-In failed. Please try again or use password.');
+      }
       setGoogleLoading(false);
     }
   };

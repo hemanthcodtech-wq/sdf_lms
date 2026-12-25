@@ -18,14 +18,18 @@ import { TermsModal } from '../../components/TermsModal';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
-export const RegisterScreen = ({ navigation }) => {
+export const RegisterScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const { register } = useAuth();
   const { t } = useLanguage();
 
+  const prefillEmail = route?.params?.prefillEmail || '';
+  const prefillName = route?.params?.prefillName || '';
+  const fromGoogleNotRegistered = route?.params?.fromGoogleNotRegistered || false;
+
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    name: prefillName,
+    email: prefillEmail,
     phone: '',
     password: '',
     confirmPassword: '',
@@ -33,7 +37,11 @@ export const RegisterScreen = ({ navigation }) => {
   const [agreed, setAgreed] = useState(false);
   const [termsModalVisible, setTermsModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(
+    fromGoogleNotRegistered && prefillEmail
+      ? `The email "${prefillEmail}" is not registered yet. Please complete Sign Up below.`
+      : ''
+  );
 
   const handleChange = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -218,25 +226,6 @@ export const RegisterScreen = ({ navigation }) => {
             size="lg"
             style={styles.submitBtn}
           />
-
-          {/* Divider */}
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>OR SIGN UP WITH</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          {/* Sign Up With Google Button */}
-          <TouchableOpacity
-            style={[styles.googleBtn, shadows.sm]}
-            onPress={() => navigation.navigate('Login')}
-            activeOpacity={0.8}
-          >
-            <View style={styles.googleBtnContent}>
-              <Ionicons name="logo-google" size={20} color="#EA4335" style={{ marginRight: 10 }} />
-              <Text style={styles.googleBtnText}>Sign Up with Google</Text>
-            </View>
-          </TouchableOpacity>
         </View>
 
         <View style={styles.footerRow}>

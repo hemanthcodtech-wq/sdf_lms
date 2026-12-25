@@ -534,15 +534,11 @@ exports.googleLogin = async (req, res, next) => {
       }
       if (changed) await user.save();
     } else {
-      // Create new user account seamlessly so sign-in with google always succeeds
-      user = await User.create({
+      return res.status(404).json({
+        success: false,
+        notRegistered: true,
         email: emailClean,
-        emailOrPhone: emailClean,
-        googleId,
-        name: (name || 'Student').trim(),
-        avatar: picture || '',
-        role: 'student',
-        isEmailVerified: true,
+        message: 'This Google email is not registered yet. Please sign up first.',
       });
     }
 

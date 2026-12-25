@@ -140,7 +140,11 @@ export const ModeratorLoginScreen = ({ navigation }) => {
       }
     } catch (err) {
       console.error('Moderator Google Login Error:', err);
-      setError(err?.response?.data?.message || err?.message || 'Google Sign-In failed. Please try again or use password.');
+      if (err?.response?.status === 404 || err?.response?.data?.notRegistered) {
+        setError('Access Denied: No Moderator account found for this email. Please contact Admin to add your credentials first.');
+      } else {
+        setError(err?.response?.data?.message || err?.message || 'Google Sign-In failed. Please try again or use password.');
+      }
       setGoogleLoading(false);
     }
   };

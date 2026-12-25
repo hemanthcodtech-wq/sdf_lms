@@ -157,6 +157,15 @@ export const LoginScreen = ({ navigation }) => {
       }
     } catch (authErr) {
       console.error('Google Sign-In backend sync error:', authErr);
+      if (authErr?.response?.status === 404 || authErr?.response?.data?.notRegistered) {
+        setGoogleLoading(false);
+        isProcessingGoogle.current = false;
+        navigation.navigate('Register', {
+          prefillEmail: authErr?.response?.data?.email || '',
+          fromGoogleNotRegistered: true,
+        });
+        return;
+      }
       setError(authErr?.response?.data?.message || authErr.message || 'Google Sign-In failed');
     } finally {
       setGoogleLoading(false);
@@ -199,29 +208,42 @@ export const LoginScreen = ({ navigation }) => {
           setGoogleLoading(false);
           return;
         }
-        const data = await loginWithGoogle({
-          idToken: googleUser.idToken,
-          email: googleUser.email,
-          name: googleUser.name,
-          avatar: googleUser.avatar,
-          googleId: googleUser.googleId,
-        });
-        const role = data?.role || data?.user?.role;
-        if (role === 'instructor') {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'InstructorDashboard' }],
+        try {
+          const data = await loginWithGoogle({
+            idToken: googleUser.idToken,
+            email: googleUser.email,
+            name: googleUser.name,
+            avatar: googleUser.avatar,
+            googleId: googleUser.googleId,
           });
-        } else if (role === 'moderator') {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'ModeratorDashboard' }],
-          });
-        } else {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Main', params: { screen: 'HomeTab' } }],
-          });
+          const role = data?.role || data?.user?.role;
+          if (role === 'instructor') {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'InstructorDashboard' }],
+            });
+          } else if (role === 'moderator') {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'ModeratorDashboard' }],
+            });
+          } else {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'Main', params: { screen: 'HomeTab' } }],
+            });
+          }
+        } catch (authErr) {
+          if (authErr?.response?.status === 404 || authErr?.response?.data?.notRegistered) {
+            setGoogleLoading(false);
+            navigation.navigate('Register', {
+              prefillEmail: googleUser.email,
+              prefillName: googleUser.name,
+              fromGoogleNotRegistered: true,
+            });
+            return;
+          }
+          throw authErr;
         }
         setGoogleLoading(false);
       }
