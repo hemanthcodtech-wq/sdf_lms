@@ -18,6 +18,7 @@ import { CustomInput } from '../../components/CustomInput';
 import { CustomButton } from '../../components/CustomButton';
 import { TermsModal } from '../../components/TermsModal';
 import { useAuth } from '../../context/AuthContext';
+import { signInWithGoogleNative } from '../../services/nativeGoogleAuth';
 
 export const InstructorLoginScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -117,19 +118,44 @@ export const InstructorLoginScreen = ({ navigation }) => {
         });
         tokenClient.requestAccessToken({ prompt: 'select_account' });
       } else {
-        const redirectUri = 'https://swamydwijafoundation.com';
-        const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}&scope=openid%20email%20profile&prompt=select_account`;
-        const authResult = await WebBrowser.openAuthSessionAsync(authUrl, 'sdflms://oauth');
-        if (authResult.type === 'success' && authResult.url) {
-          const tokenMatch = authResult.url.match(/access_token=([^&]+)/) || authResult.url.match(/token=([^&]+)/);
-          if (tokenMatch && tokenMatch[1]) {
-            await handleGoogleAccessToken(tokenMatch[1]);
-            return;
-          }
+        const googleUser = await signInWithGoogleNative();
+        if (googleUser.cancelled) {
+          setGoogleLoading(false);
+          return;
         }
-        setTimeout(() => setGoogleLoading(false), 2000);
+        const data = await loginWithGoogle({
+          idToken: googleUser.idToken,
+          email: googleUser.email,
+          name: googleUser.name || 'Instructor',
+          avatar: googleUser.avatar,
+          googleId: googleUser.googleId,
+        });
+
+        const userRole = data?.role || data?.user?.role;
+        if (userRole === 'moderator') {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'ModeratorDashboard' }],
+          });
+          setGoogleLoading(false);
+          return;
+        }
+        if (userRole !== 'instructor' && userRole !== 'admin') {
+          await logout();
+          setError(`Access Denied: The account "${googleUser.email}" is registered as a student, not an Instructor or Moderator.`);
+          setGoogleLoading(false);
+          return;
+        }
+
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'InstructorDashboard' }],
+        });
+        setGoogleLoading(false);
       }
     } catch (err) {
+      console.error('Instructor Google Login Error:', err);
+      setError(err?.response?.data?.message || err?.message || 'Google Sign-In failed. Please try again or use password.');
       setGoogleLoading(false);
     }
   };

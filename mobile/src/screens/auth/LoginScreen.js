@@ -19,6 +19,7 @@ import { CustomInput } from '../../components/CustomInput';
 import { CustomButton } from '../../components/CustomButton';
 import { TermsModal } from '../../components/TermsModal';
 import { useAuth } from '../../context/AuthContext';
+import { signInWithGoogleNative } from '../../services/nativeGoogleAuth';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -192,20 +193,37 @@ export const LoginScreen = ({ navigation }) => {
         });
         tokenClient.requestAccessToken({ prompt: 'select_account' });
       } else {
-        // Native Android APK & iOS: Open System Chrome / Browser OAuth Session (shows all logged in Google accounts)
-        const redirectUri = 'https://swamydwijafoundation.com';
-        const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}&scope=openid%20email%20profile&prompt=select_account`;
-
-        const authResult = await WebBrowser.openAuthSessionAsync(authUrl, 'sdflms://oauth');
-
-        if (authResult.type === 'success' && authResult.url) {
-          const tokenMatch = authResult.url.match(/access_token=([^&]+)/) || authResult.url.match(/token=([^&]+)/);
-          if (tokenMatch && tokenMatch[1]) {
-            await handleGoogleAccessToken(tokenMatch[1]);
-            return;
-          }
+        // Native Android APK & iOS: True in-app Google Account Picker (no browser redirect)
+        const googleUser = await signInWithGoogleNative();
+        if (googleUser.cancelled) {
+          setGoogleLoading(false);
+          return;
         }
-        setTimeout(() => setGoogleLoading(false), 2000);
+        const data = await loginWithGoogle({
+          idToken: googleUser.idToken,
+          email: googleUser.email,
+          name: googleUser.name,
+          avatar: googleUser.avatar,
+          googleId: googleUser.googleId,
+        });
+        const role = data?.role || data?.user?.role;
+        if (role === 'instructor') {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'InstructorDashboard' }],
+          });
+        } else if (role === 'moderator') {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'ModeratorDashboard' }],
+          });
+        } else {
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Main', params: { screen: 'HomeTab' } }],
+          });
+        }
+        setGoogleLoading(false);
       }
     } catch (err) {
       console.error('Google Sign-In Error:', err);
