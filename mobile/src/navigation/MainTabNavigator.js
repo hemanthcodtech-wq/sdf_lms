@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
   Platform,
 } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -22,7 +21,7 @@ import { ProfileScreen } from '../screens/profile/ProfileScreen';
 
 const Tab = createBottomTabNavigator();
 
-// Custom Scrollable Bottom Tab Bar
+// Custom Fixed (Non-Scrollable) Bottom Tab Bar with Icon on Top & Label Below
 const CustomTabBar = ({ state, descriptors, navigation }) => {
   const insets = useSafeAreaInsets();
   const { wishlist } = useAuth();
@@ -57,17 +56,15 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
   };
 
   // Ensure safe padding for Android 3-button/gesture bar, tablet landscape, & iOS home gestures
-  const bottomPadding = Math.max(insets.bottom, Platform.OS === 'android' ? 14 : (Platform.OS === 'web' ? 22 : 16));
+  const bottomPadding = insets.bottom > 0
+    ? insets.bottom + (Platform.OS === 'android' ? 6 : 4)
+    : (Platform.OS === 'android' ? 12 : (Platform.OS === 'web' ? 18 : 16));
   const leftPadding = Math.max(insets.left, 0);
   const rightPadding = Math.max(insets.right, 0);
 
   return (
     <View style={[styles.tabBarWrapper, { paddingBottom: bottomPadding, paddingLeft: leftPadding, paddingRight: rightPadding }]}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.tabScrollContent}
-      >
+      <View style={styles.tabRow}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const label = getTabLabel(route.name);
@@ -97,15 +94,12 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
               testID={options.tabBarTestID}
               onPress={onPress}
               activeOpacity={0.7}
-              style={[
-                styles.tabItem,
-                isFocused && styles.tabItemActive,
-              ]}
+              style={styles.tabItem}
             >
-              <View style={styles.iconContainer}>
+              <View style={[styles.iconContainer, isFocused && styles.iconContainerActive]}>
                 <Ionicons
                   name={iconName}
-                  size={20}
+                  size={21}
                   color={isFocused ? colors.primaryDark : colors.textSecondary}
                 />
                 {badgeCount > 0 ? (
@@ -121,13 +115,15 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
                   isFocused && styles.tabLabelActive,
                 ]}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
               >
                 {label}
               </Text>
             </TouchableOpacity>
           );
         })}
-      </ScrollView>
+      </View>
     </View>
   );
 };
@@ -177,44 +173,45 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     borderTopWidth: 1,
     borderTopColor: '#e2e8f0',
-    paddingTop: 10,
+    paddingTop: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
     elevation: 12,
   },
-  tabScrollContent: {
+  tabRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    gap: 6,
-    minWidth: '100%',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
+    width: '100%',
+    paddingHorizontal: 4,
   },
   tabItem: {
-    flexDirection: 'row',
+    flex: 1,
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    gap: 6,
-    backgroundColor: 'transparent',
-    minWidth: 70,
-  },
-  tabItemActive: {
-    backgroundColor: 'rgba(13, 92, 49, 0.12)',
+    paddingVertical: 4,
+    paddingHorizontal: 2,
+    gap: 3,
   },
   iconContainer: {
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    borderRadius: 16,
+    backgroundColor: 'transparent',
+  },
+  iconContainerActive: {
+    backgroundColor: 'rgba(13, 92, 49, 0.12)',
   },
   badge: {
     position: 'absolute',
-    top: -4,
-    right: -8,
+    top: 0,
+    right: 6,
     backgroundColor: colors.secondary,
     borderRadius: 8,
     minWidth: 16,
@@ -229,9 +226,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   tabLabel: {
-    fontSize: 12,
+    fontSize: 10.5,
     fontWeight: '600',
     color: colors.textSecondary,
+    textAlign: 'center',
   },
   tabLabelActive: {
     color: colors.primaryDark,
