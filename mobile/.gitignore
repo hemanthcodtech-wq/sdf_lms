@@ -3,6 +3,9 @@ node_modules/
 dist/
 npm-debug.*
 *.jks
+*.keystore
+keystore/
+credentials.json
 *.p8
 *.p12
 *.key

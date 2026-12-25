@@ -69,6 +69,12 @@
         }
       ]
     ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7f564fa7-ee35-4bd8-976b-ff4778606bf5"
+    },
     "web": {
       "favicon": "./assets/favicon.png"
     },

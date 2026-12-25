@@ -47,6 +47,10 @@ node_modules/.vite
 *.key
 *.p8
 *.p12
+*.jks
+*.keystore
+mobile/keystore/
+mobile/credentials.json
 
 # Archives
 *.zip
